@@ -7,6 +7,10 @@ module VCAP::CloudController
     subject(:droplet_create) { DropletCreate.new }
     let!(:app) { AppModel.make }
     let!(:buildpack_data) { BuildpackLifecycleDataModel.make(app:) }
+    let!(:buildpack_app) { AppModel.make(:buildpack_data) }
+    let!(:cnb_data) { BuildpackLifecycleDataModel.make(app:) }
+    let!(:cnb_app) { AppModel.make(:cnb_data) }
+
 
     let(:docker_app) { AppModel.make(:docker) }
     let(:package) { PackageModel.make app: }
@@ -78,6 +82,18 @@ module VCAP::CloudController
           expect(droplet.build).to be_nil
           expect(droplet.buildpack_lifecycle_data.buildpacks).to be_empty
           expect(droplet.buildpack_lifecycle_data.stack).to be_nil
+        end
+
+        it 'creates a droplet for app with buildpack lifecycle' do
+          expect do
+           droplet_create.create(buildpack_app, message, user_audit_info)
+          end.not_to raise_error(DropletCreate::Error, 'Droplet creation is not available for apps with docker lifecycles.')
+        end
+
+        it 'creates a droplet for app with given buildpack lifecycle' do
+          expect do
+           droplet_create.create(cnb_app, message, user_audit_info)
+          end.not_to raise_error(DropletCreate::Error, 'Droplet creation is not available for apps with docker lifecycles.')
         end
 
         it 'fails when app has docker lifecycle' do

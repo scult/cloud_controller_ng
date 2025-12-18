@@ -6,7 +6,7 @@ module VCAP::CloudController
     DEFAULT_PROCESS_TYPES = { 'web' => '' }.freeze
 
     def create(app, message, user_audit_info)
-      unless app.buildpack_lifecycle_data
+      unless app.buildpack_lifecycle_data || app.cnb_lifecycle_data
         error!('Droplet creation is not available for apps with docker lifecycles.')
         return
       end
